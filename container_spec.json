@@ -1,0 +1,18 @@
+{
+  "runtime": "node",
+  "runtime_version": "24",
+  "package_manager": "npm",
+  "manifest_files": ["package.json", "package-lock.json"],
+  "build_command": "npm run build",
+  "start_command": "npx serve -s build -l 8080",
+  "port": 8080,
+  "system_packages": [],
+  "build_args": [],
+  "runtime_env": [],
+  "secret_env": [],
+  "healthcheck_path": "/",
+  "run_as_uid": 10001,
+  "context_dir": ".",
+  "platform": "linux/amd64",
+  "writable_paths": []
+}
