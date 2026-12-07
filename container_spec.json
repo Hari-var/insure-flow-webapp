@@ -2,7 +2,10 @@
   "runtime": "node",
   "runtime_version": "24",
   "package_manager": "npm",
-  "manifest_files": ["package.json", "package-lock.json"],
+  "manifest_files": [
+    "package.json",
+    "package-lock.json"
+  ],
   "build_command": "npm run build",
   "start_command": "npx serve -s build -l 8080",
   "port": 8080,
@@ -14,5 +17,17 @@
   "run_as_uid": 10001,
   "context_dir": ".",
   "platform": "linux/amd64",
-  "writable_paths": []
+  "writable_paths": [],
+  "deploy_target": "azure-app-service",
+  "app_name": "my-web-app-ui",
+  "resource_group": "my-resource-group",
+  "location": "eastus",
+  "branch": "main",
+  "environment": "staging",
+  "app_service_sku": "B1",
+  "has_dockerfile": true,
+  "has_helm": false,
+  "has_terraform": false,
+  "app_type": "server",
+  "application_port": 8080
 }
