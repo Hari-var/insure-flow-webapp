@@ -1,4 +1,4 @@
-FROM --platform=linux/amd64 node:24-slim AS build
+FROM node:24-slim AS build
 
 WORKDIR /app
 
@@ -8,17 +8,13 @@ RUN npm ci && npm cache clean --force
 COPY . .
 RUN npm run build
 
-
-FROM --platform=linux/amd64 node:24-slim AS runtime
+FROM node:24-slim AS runtime
 
 WORKDIR /app
-
 ENV NODE_ENV=production
 
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev \
-    && npm install --global serve \
-    && npm cache clean --force
+RUN npm ci --omit=dev && npm cache clean --force
 
 COPY --from=build /app/build ./build
 
