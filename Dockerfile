@@ -3,31 +3,27 @@ FROM node:24-slim AS build
 WORKDIR /app
 
 COPY package.json package-lock.json ./
-RUN npm ci \
-    && npm cache clean --force
+RUN npm ci && npm cache clean --force
 
 COPY . .
-RUN npm run build \
-    && npm cache clean --force
+RUN npm run build
+
 
 FROM node:24-slim AS runtime
 
 WORKDIR /app
-ENV NODE_ENV=production
 
-RUN groupadd --gid 10001 app \
-    && useradd --uid 10001 --gid 10001 --create-home --shell /usr/sbin/nologin app
+ENV NODE_ENV=production
 
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev \
-    && npm cache clean --force
+    && npm cache clean --force \
+    && groupadd --gid 10001 app \
+    && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin app
 
-COPY . .
-COPY --from=build /app/build ./build
+COPY --from=build --chown=10001:10001 /app/build ./build
 
-RUN chown -R 10001:10001 /app
-
-USER 10001:10001
+USER 10001
 
 EXPOSE 8080
 
