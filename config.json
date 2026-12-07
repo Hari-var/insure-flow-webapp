@@ -14,7 +14,7 @@
     "language": "react",
     "framework": "react",
     "buildtool": "npm",
-    "hasDockerfile": false,
+    "hasDockerfile": true,
     "hasHelm": false,
     "hasTerraform": false
   },
