@@ -1,26 +1,28 @@
-FROM --platform=linux/amd64 node:24-bookworm-slim AS builder
+FROM node:24-slim AS build
 
 WORKDIR /app
 
 COPY package.json package-lock.json ./
+RUN npm ci && npm cache clean --force
 
-RUN npm ci --no-audit --no-fund \
-    && npm run build \
-    && npm cache clean --force
+COPY . .
+RUN npm run build
 
-FROM --platform=linux/amd64 node:24-bookworm-slim AS runtime
+FROM node:24-slim AS runtime
 
 WORKDIR /app
 
+RUN npm install --global serve && npm cache clean --force \
+    && groupadd --gid 10001 app \
+    && useradd --uid 10001 --gid 10001 --create-home --shell /usr/sbin/nologin app
+
+COPY --from=build /app/build ./build
+
+RUN chown -R 10001:10001 /app
+
 ENV NODE_ENV=production
 
-RUN npm install --global serve@14.2.4 \
-    && npm cache clean --force \
-    && useradd --uid 10001 --create-home --shell /usr/sbin/nologin appuser
-
-COPY --from=builder --chown=10001:10001 /app/build ./build
-
-USER 10001
+USER 10001:10001
 
 EXPOSE 8080
 
