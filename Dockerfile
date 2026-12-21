@@ -1,31 +1,25 @@
-FROM node:24-slim AS build
+
+# Stage 1: Build React application
+FROM node:22-bookworm-slim AS build
 
 WORKDIR /app
 
 COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund \
-    && npm cache clean --force
+
+RUN npm ci --no-audit --no-fund
 
 COPY . .
+
 RUN npm run build
 
-FROM node:24-slim AS runtime
 
-WORKDIR /app
+# Stage 2: Production Nginx server
+FROM nginxinc/nginx-unprivileged:stable-alpine
 
-ENV NODE_ENV=production
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 
-COPY package.json package-lock.json ./
-RUN npm ci --omit=dev --no-audit --no-fund \
-    && npm cache clean --force
-
-COPY --from=build /app/build ./build
-
-RUN groupadd --gid 10001 app \
-    && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin app
-
-USER 10001
+COPY --from=build /app/build /usr/share/nginx/html
 
 EXPOSE 8080
 
-CMD ["npx", "serve", "-s", "build", "-l", "8080"]
+CMD ["nginx", "-g", "daemon off;"]
