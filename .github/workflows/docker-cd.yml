@@ -1,13 +1,15 @@
 name: Docker CD
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - QA
 
 permissions:
   contents: read
 
 concurrency:
-  group: docker-cd-deployment
+  group: docker-cd-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
