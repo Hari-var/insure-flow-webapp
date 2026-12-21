@@ -1,4 +1,4 @@
-FROM node:24-slim AS build
+FROM node:24-bookworm-slim AS build
 
 WORKDIR /app
 
@@ -9,7 +9,8 @@ RUN npm ci \
 COPY . .
 RUN npm run build
 
-FROM node:24-slim AS runtime
+
+FROM node:24-bookworm-slim AS runtime
 
 WORKDIR /app
 
@@ -19,8 +20,9 @@ RUN npm ci --omit=dev \
 
 COPY --from=build /app/build ./build
 
-RUN groupadd --gid 10001 appgroup \
-    && useradd --uid 10001 --gid 10001 --create-home --shell /usr/sbin/nologin appuser
+RUN groupadd --gid 10001 app \
+    && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin app \
+    && chown -R 10001:10001 /app
 
 USER 10001:10001
 
