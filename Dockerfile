@@ -1,6 +1,6 @@
 
 # Stage 1: Build React application
-FROM node:22-bookworm-slim AS build
+FROM node:16.14.2-bullseye AS build
 
 WORKDIR /app
 
