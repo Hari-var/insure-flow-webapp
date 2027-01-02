@@ -3,31 +3,25 @@ FROM --platform=linux/amd64 node:24-slim AS build
 WORKDIR /app
 
 COPY package.json package-lock.json ./
-
-RUN npm ci \
-    && npm run build \
-    && npm cache clean --force
+RUN npm ci && npm cache clean --force
 
 COPY . .
-
+RUN npm run build
 
 FROM --platform=linux/amd64 node:24-slim AS runtime
 
 WORKDIR /app
 
-COPY package.json package-lock.json ./
+ENV NODE_ENV=production
 
-RUN npm ci --omit=dev \
-    && npm install --global serve \
-    && npm cache clean --force
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev && npm cache clean --force
 
 COPY --from=build /app/build ./build
 
-RUN groupadd --gid 10001 app \
-    && useradd --uid 10001 --gid 10001 --create-home --shell /usr/sbin/nologin app \
+RUN groupadd --system --gid 10001 app \
+    && useradd --system --uid 10001 --gid 10001 --no-create-home app \
     && chown -R 10001:10001 /app
-
-ENV NODE_ENV=production
 
 USER 10001:10001
 
