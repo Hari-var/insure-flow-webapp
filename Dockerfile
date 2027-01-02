@@ -1,10 +1,9 @@
-FROM node:24-slim AS build
+FROM node:24-slim AS builder
 
 WORKDIR /app
 
 COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund \
-    && npm cache clean --force
+RUN npm ci
 
 COPY . .
 RUN npm run build
@@ -13,19 +12,17 @@ FROM node:24-slim AS runtime
 
 WORKDIR /app
 
-COPY package.json package-lock.json ./
-RUN npm ci --omit=dev --no-audit --no-fund \
-    && npm cache clean --force
+RUN npm install --global serve@14.2.4 \
+    && npm cache clean --force \
+    && groupadd --gid 10001 appuser \
+    && useradd --uid 10001 --gid 10001 --create-home --shell /usr/sbin/nologin appuser
 
-COPY --from=build /app/build ./build
-
-RUN groupadd --gid 10001 app \
-    && useradd --uid 10001 --gid 10001 --shell /usr/sbin/nologin --no-create-home app
+COPY --from=builder --chown=10001:10001 /app/build ./build
 
 ENV NODE_ENV=production
 
-USER 10001:10001
-
 EXPOSE 8080
+
+USER 10001:10001
 
 CMD ["npx", "serve", "-s", "build", "-l", "8080"]
